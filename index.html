@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybercast | پادکست، نقشه راه، کتاب، مقاله و اخبار</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vazirmatn Persian Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            scroll-behavior: smooth;
+        }
+        /* Custom dark minimalist scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333333;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ffffff;
+        }
+        .cyber-card {
+            background-color: #0a0a0a;
+            border: 1px solid #222222;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+        }
+        .cyber-card:hover {
+            transform: translateY(-3px);
+            border-color: #ffffff;
+            background-color: #0f0f0f;
+            box-shadow: 0 12px 32px rgba(255, 255, 255, 0.06);
+        }
+        /* Dark inverted audio player */
+        audio {
+            filter: invert(1) grayscale(100%) contrast(1.05);
+            width: 100%;
+            height: 42px;
+            border-radius: 8px;
+        }
+        /* Interactive Terminal Styles */
+        .cyber-terminal {
+            background-color: #050505;
+            border: 1px solid #2a2a2a;
+            border-radius: 14px;
+            overflow: hidden;
+            direction: ltr;
+            text-align: left;
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+        }
+        .cyber-terminal-header {
+            background-color: #0d0d0d;
+            border-bottom: 1px solid #222222;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .cyber-terminal-body {
+            padding: 14px;
+            max-height: 260px;
+            overflow-y: auto;
+            font-size: 12.5px;
+            line-height: 1.7;
+            color: #e5e5e5;
+        }
+        .cyber-terminal-input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            width: 100%;
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12.5px;
+            caret-color: #ffffff;
+        }
+        .term-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-black text-white antialiased selection:bg-white selection:text-black">
+
+    <!-- Sticky Header & Navigation (RTL: Right = Cybercast, Center = Sections, Left = Dashboard) -->
+    <header class="sticky top-0 z-40 bg-black/90 backdrop-blur-md border-b border-[#222222]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-16 gap-4">
+                
+                <!-- Right Side: Brand Name "Cybercast" -->
+                <div class="flex items-center shrink-0">
+                    <button onclick="navigate('home')" class="flex items-center gap-2.5 group focus:outline-none">
+                        <span class="w-8 h-8 bg-white text-black rounded-md flex items-center justify-center transition group-hover:scale-105">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </span>
+                        <span dir="ltr" class="text-xl font-black tracking-tight text-white group-hover:text-neutral-300 transition">Cybercast</span>
+                    </button>
+                </div>
+
+                <!-- Center: Main Sections (Home, Podcast, Roadmap, Book, Article, News) -->
+                <nav class="hidden md:flex items-center justify-center gap-1 flex-1" id="desktop-nav">
+                    <!-- Rendered dynamically via JS -->
+                </nav>
+
+                <!-- Left Side: Dashboard Button + Mobile Menu Toggle -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <div id="desktop-dashboard-btn" class="hidden md:block">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg border border-[#333333] text-white hover:bg-white hover:text-black transition" aria-label="منو">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation Dropdown -->
+            <div id="mobile-nav" class="hidden md:hidden pb-4 pt-3 border-t border-[#222222] flex-col gap-1.5">
+                <!-- Rendered dynamically via JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <!-- Global Toast Notification -->
+        <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+        <!-- Loading State -->
+        <div id="loading-view" class="py-28 flex flex-col items-center justify-center text-neutral-400">
+            <div class="w-9 h-9 border-2 border-[#222222] border-t-white rounded-full animate-spin mb-4"></div>
+            <p class="text-sm font-medium">در حال همگام‌سازی داده‌ها با سرور...</p>
+        </div>
+
+        <!-- Dynamic App View -->
+        <div id="app-view" class="hidden"></div>
+    </main>
+
+    <!-- Full Detail Modal / View -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-[#0a0a0a] text-white w-full max-w-3xl rounded-2xl border border-[#333333] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-[#222222] bg-black">
+                <div id="modal-badge" class="text-xs font-bold px-3 py-1 bg-white text-black rounded-md"></div>
+                <button onclick="closeDetailModal()" class="p-1.5 rounded-lg border border-[#333333] text-neutral-300 hover:bg-white hover:text-black hover:border-white transition" aria-label="بستن">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <!-- Modal Scrollable Body -->
+            <div id="modal-body" class="p-5 sm:p-8 overflow-y-auto space-y-6">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="bg-[#0a0a0a] border border-white rounded-2xl p-6 max-w-sm w-full shadow-2xl text-white">
+            <h3 class="text-lg font-bold mb-2">تایید حذف</h3>
+            <p id="confirm-message" class="text-sm text-neutral-400 mb-6">آیا از حذف این مورد اطمینان دارید؟</p>
+            <div class="flex items-center justify-end gap-2">
+                <button onclick="resolveConfirm(false)" class="px-4 py-2 text-sm font-medium border border-[#333333] rounded-lg hover:border-white transition">انصراف</button>
+                <button onclick="resolveConfirm(true)" class="px-4 py-2 text-sm font-bold bg-white text-black rounded-lg hover:bg-neutral-200 transition">حذف شود</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Minimalist Icon-Only Footer -->
+    <footer class="border-t border-[#222222] bg-black text-white mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col items-center justify-center gap-5">
+            <div class="flex items-center justify-center gap-5 sm:gap-7">
+                <!-- YouTube Icon -->
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube"
+                   class="w-11 h-11 rounded-full border border-[#333333] bg-[#0a0a0a] text-white flex items-center justify-center hover:bg-white hover:text-black hover:border-white transition duration-200">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                    </svg>
+                </a>
+
+                <!-- Telegram Icon -->
+                <a href="https://t.me" target="_blank" rel="noopener noreferrer" aria-label="Telegram"
+                   class="w-11 h-11 rounded-full border border-[#333333] bg-[#0a0a0a] text-white flex items-center justify-center hover:bg-white hover:text-black hover:border-white transition duration-200">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                    </svg>
+                </a>
+
+                <!-- GitHub Icon -->
+                <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
+                   class="w-11 h-11 rounded-full border border-[#333333] bg-[#0a0a0a] text-white flex items-center justify-center hover:bg-white hover:text-black hover:border-white transition duration-200">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                    </svg>
+                </a>
+
+                <!-- Bale (بله) Custom Icon -->
+                <a href="https://ble.ir" target="_blank" rel="noopener noreferrer" aria-label="Bale"
+                   class="w-11 h-11 rounded-full border border-[#333333] bg-[#0a0a0a] text-white flex items-center justify-center hover:bg-white hover:text-black hover:border-white transition duration-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4.97 0 9 3.582 9 8 0 2.028-.846 3.88-2.244 5.293.19 1.556.85 2.86 1.494 3.707-1.88-.18-3.447-.78-4.52-1.45A10.17 10.17 0 0112 19c-4.97 0-9-3.582-9-8s4.03-8 9-8z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 11.2l2.3 2.3 4.7-4.7"/>
+                    </svg>
+                </a>
+            </div>
+            <p class="text-xs text-neutral-500">
+                © ۲۰۲۵ <span dir="ltr" class="font-bold text-neutral-300">Cybercast</span> — همگام‌سازی ابری زنده برای تمام مرورگرها
+            </p>
+        </div>
+    </footer>
+
+    <!-- Application Script with Firebase Firestore -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore, collection, doc, addDoc, deleteDoc, onSnapshot, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Environment Variables
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cybercast-hub';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        const CATEGORIES = [
+            { id: 'podcast', label: 'پادکست', desc: 'اپیزودهای صوتی تخصصی امنیت سایبری، شبکه و برنامه‌نویسی' },
+            { id: 'roadmap', label: 'نقشه راه', desc: 'مسیرهای گام‌به‌گام برای ورود به دنیای امنیت و مهندسی نرم‌افزار' },
+            { id: 'book', label: 'کتاب', desc: 'معرفی، بررسی و لینک کتاب‌های مرجع فناوری و هک قانونمند' },
+            { id: 'article', label: 'مقاله', desc: 'یادداشت‌های فنی، تحلیل آسیب‌پذیری‌ها و معماری سیستم' },
+            { id: 'news', label: 'اخبار', desc: 'تازه‌ترین رویدادهای دنیای سایبری و تکنولوژی' }
+        ];
+
+        const CENTER_NAV = [
+            { id: 'home', label: 'خانه' },
+            { id: 'podcast', label: 'پادکست' },
+            { id: 'roadmap', label: 'نقشه راه' },
+            { id: 'book', label: 'کتاب' },
+            { id: 'article', label: 'مقاله' },
+            { id: 'news', label: 'اخبار' }
+        ];
+
+        let state = {
+            currentRoute: 'home',
+            dashboardTab: 'add', // 'add' | 'comments'
+            selectedItemId: null,
+            items: [],
+            comments: [],
+            isLoaded: false,
+            isDashboardAuth: sessionStorage.getItem('cybercast_admin_auth') === 'true'
+        };
+
+        const DASHBOARD_PASSWORD = 'cyber-26';
+
+        let confirmCallback = null;
+
+        // Default Cybercast Sample Content
+        const SAMPLE_ITEMS = [
+            {
+                category: 'podcast',
+                title: 'اپیزود ۰۱: معماری Zero Trust و آینده امنیت شبکه‌های مدرن',
+                summary: 'بررسی اصول «به هیچ‌کس اعتماد نکن، همیشه راستی‌آزمایی کن» و پیاده‌سازی آن در زیرساخت‌های ابری.',
+                content: 'در این قسمت از پادکست Cybercast بررسی می‌کنیم چرا مدل‌های سنتی امنیت محیطی (Perimeter Security) دیگر پاسخگوی حملات مدرن نیستند. از احراز هویت چندعاملی تا میکروسگمنتیشن شبکه و پایش مداوم دسترسی‌ها، همه‌چیز را به زبان ساده تحلیل می‌کنیم.',
+                coverUrl: 'https://placehold.co/800x450/050505/ffffff?text=CYBERCAST+EP.01',
+                mediaUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'
+            },
+            {
+                category: 'roadmap',
+                title: 'نقشه راه جامع ورود به امنیت سایبری و تست نفوذ (۲۰۲۶)',
+                summary: 'مسیر دقیق از مبانی شبکه و لینوکس تا کشف آسیب‌پذیری‌های وب و گرفتن گواهینامه‌های معتبر.',
+                content: 'گام ۱: تسلط بر لینوکس و خط فرمان (Bash Scripting).\nگام ۲: درک عمیق پروتکل‌های شبکه (TCP/IP, HTTP, DNS).\nگام ۳: یادگیری برنامه‌نویسی پایتون و جاوااسکریپت برای نوشتن ابزار و تحلیل کد.\nگام ۴: آشنایی با OWASP Top 10 و تمرین در پلتفرم‌های CTF و آزمایشگاهی.',
+                coverUrl: 'https://placehold.co/800x450/0d0d0d/ffffff?text=SECURITY+ROADMAP',
+                mediaUrl: 'https://roadmap.sh/cyber-security'
+            },
+            {
+                category: 'book',
+                title: 'کتاب: هنر نامرئی بودن (The Art of Invisibility) اثر کوین میتنیک',
+                summary: 'راهنمای عملی برای حفظ حریم خصوصی دیجیتال، رمزنگاری و محافظت از هویت آنلاین.',
+                content: 'کوین میتنیک در این کتاب با مثال‌های واقعی نشان می‌دهد که چگونه شرکت‌ها و مهاجمان اطلاعات کاربران را جمع‌آوری می‌کنند و شما با چه ابزارها و عادت‌هایی می‌توانید ردپای دیجیتال خود را به حداقل برسانید.',
+                coverUrl: 'https://placehold.co/800x450/111111/ffffff?text=BOOK:+INVISIBILITY',
+                mediaUrl: 'https://example.com'
+            },
+            {
+                category: 'article',
+                title: 'بررسی دقیق حملات XSS و راه‌های قطعی جلوگیری از آن در فرانت‌اند',
+                summary: 'تحلیل تفاوت‌های Reflected، Stored و DOM-based XSS همراه با بهترین شیوه‌های ایمن‌سازی کد.',
+                content: 'آسیب‌پذیری Cross-Site Scripting یکی از رایج‌ترین تهدیدات وب است. برای جلوگیری از آن باید تمام ورودی‌های کاربر را اعتبارسنجی (Validate) و پیش از نمایش در DOM، به‌درستی کدگذاری (Escape) کنید. همچنین استفاده از هدرهای امنیتی مثل CSP لایه دفاعی قدرتمندی اضافه می‌کند.',
+                coverUrl: 'https://placehold.co/800x450/080808/ffffff?text=ARTICLE:+XSS+DEFENSE',
+                mediaUrl: ''
+            },
+            {
+                category: 'news',
+                title: 'گزارش جدید: رشد ابزارهای متن‌باز رمزنگاری کوانتوم‌مقاوم در وب',
+                summary: 'مروگرها و کتابخانه‌های اصلی اینترنت در حال مهاجرت به الگوریتم‌های پساکوانتومی هستند.',
+                content: 'با پیشرفت رایانه‌های کوانتومی، استانداردهای رمزنگاری کلاسیک در آینده با چالش روبه‌رو خواهند شد. جامعه متن‌باز با ارائه پروتکل‌های جدید، امنیت انتقال داده‌ها را برای دهه‌های آینده تضمین می‌کند.',
+                coverUrl: 'https://placehold.co/800x450/0a0a0a/ffffff?text=NEWS:+POST+QUANTUM',
+                mediaUrl: ''
+            }
+        ];
+
+        // Utility Functions
+        function getCategoryLabel(catId) {
+            const found = CATEGORIES.find(c => c.id === catId);
+            return found ? found.label : catId;
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return 'همین الان';
+            try {
+                const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+                return new Intl.DateTimeFormat('fa-IR', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                }).format(date);
+            } catch {
+                return 'امروز';
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message, isError = false) {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl text-sm font-bold border shadow-2xl transition-all duration-300 ${
+                isError
+                    ? 'bg-[#0a0a0a] text-white border-white'
+                    : 'bg-white text-black border-white'
+            }`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        window.openConfirm = (message, callback) => {
+            confirmCallback = callback;
+            document.getElementById('confirm-message').textContent = message;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.resolveConfirm = (confirmed) => {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (confirmCallback) {
+                confirmCallback(confirmed);
+                confirmCallback = null;
+            }
+        };
+
+        // Initialize Firebase & Auth
+        async function initFirebase() {
+            try {
+                if (!firebaseConfig) {
+                    throw new Error('پیکربندی پایگاه داده یافت نشد.');
+                }
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                subscribeToData();
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                showToast('خطا در اتصال به پایگاه داده ابری', true);
+                state.isLoaded = true;
+                renderApp();
+            }
+        }
+
+        // Subscribe to Public Collections (visible to ALL browsers & devices)
+        function subscribeToData() {
+            if (!currentUser || !db) return;
+
+            const itemsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cybercast_items');
+            const commentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cybercast_comments');
+
+            let seeded = false;
+
+            onSnapshot(itemsCol, async (snapshot) => {
+                const list = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                state.items = list;
+                state.isLoaded = true;
+
+                if (list.length === 0 && !seeded) {
+                    seeded = true;
+                    try {
+                        for (const sample of SAMPLE_ITEMS) {
+                            await addDoc(itemsCol, {
+                                ...sample,
+                                createdAtMs: Date.now() + Math.random(),
+                                createdAt: serverTimestamp()
+                            });
+                        }
+                    } catch (e) {
+                        console.error('Seed error:', e);
+                    }
+                }
+
+                renderApp();
+                if (state.selectedItemId) {
+                    renderDetailModalContent(state.selectedItemId);
+                }
+            }, (error) => {
+                console.error('Items snapshot error:', error);
+                showToast('خطا در دریافت محتواها', true);
+            });
+
+            onSnapshot(commentsCol, (snapshot) => {
+                const list = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                state.comments = list;
+                if (state.currentRoute === 'dashboard' && state.dashboardTab === 'comments') {
+                    renderApp();
+                }
+                if (state.selectedItemId) {
+                    renderDetailModalContent(state.selectedItemId);
+                }
+            }, (error) => {
+                console.error('Comments snapshot error:', error);
+            });
+        }
+
+        // Navigation
+        window.navigate = (route) => {
+            state.currentRoute = route;
+            const mobileNav = document.getElementById('mobile-nav');
+            mobileNav.classList.add('hidden');
+            mobileNav.classList.remove('flex');
+            renderNav();
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.setDashboardTab = (tab) => {
+            state.dashboardTab = tab;
+            renderApp();
+        };
+
+        function renderNav() {
+            const desktopNav = document.getElementById('desktop-nav');
+            const desktopDash = document.getElementById('desktop-dashboard-btn');
+            const mobileNav = document.getElementById('mobile-nav');
+
+            // Center sections (desktop)
+            desktopNav.innerHTML = CENTER_NAV.map(item => {
+                const active = state.currentRoute === item.id;
+                return `
+                    <button onclick="navigate('${item.id}')"
+                            class="px-3.5 py-2 rounded-lg text-sm font-medium transition ${
+                                active
+                                    ? 'bg-white text-black font-bold'
+                                    : 'text-neutral-400 hover:text-white hover:bg-[#161616]'
+                            }">
+                        ${item.label}
+                    </button>
+                `;
+            }).join('');
+
+            // Left dashboard button (desktop)
+            const dashActive = state.currentRoute === 'dashboard';
+            desktopDash.innerHTML = `
+                <button onclick="navigate('dashboard')"
+                        class="px-4 py-2 rounded-lg text-sm font-bold border transition ${
+                            dashActive
+                                ? 'bg-white text-black border-white'
+                                : 'bg-black text-white border-white hover:bg-white hover:text-black'
+                        }">
+                    داشبورد
+                </button>
+            `;
+
+            // Mobile menu (all items + dashboard)
+            mobileNav.innerHTML = [...CENTER_NAV, { id: 'dashboard', label: 'داشبورد' }].map(item => {
+                const active = state.currentRoute === item.id;
+                const isDash = item.id === 'dashboard';
+                return `
+                    <button onclick="navigate('${item.id}')"
+                            class="w-full text-right px-4 py-2.5 rounded-lg text-sm transition ${
+                                active
+                                    ? 'bg-white text-black font-bold'
+                                    : isDash
+                                        ? 'border border-[#444444] text-white font-bold hover:bg-white hover:text-black mt-1'
+                                        : 'text-neutral-300 hover:bg-[#161616] hover:text-white'
+                            }">
+                        ${item.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const mobileNav = document.getElementById('mobile-nav');
+            mobileNav.classList.toggle('hidden');
+            mobileNav.classList.toggle('flex');
+        });
+
+        // Card Component (Dark Theme)
+        function renderCard(item) {
+            const commentsCount = state.comments.filter(c => c.itemId === item.id).length;
+            const hasCover = item.coverUrl && item.coverUrl.trim() !== '';
+
+            return `
+                <article onclick="openDetailModal('${item.id}')"
+                         class="cyber-card cursor-pointer rounded-2xl overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        ${hasCover ? `
+                            <div class="aspect-video w-full bg-[#111111] overflow-hidden border-b border-[#222222]">
+                                <img src="${escapeHtml(item.coverUrl)}"
+                                     alt="${escapeHtml(item.title)}"
+                                     loading="lazy"
+                                     onerror="this.src='https://placehold.co/800x450/0a0a0a/ffffff?text=${encodeURIComponent(getCategoryLabel(item.category))}'"
+                                     class="w-full h-full object-cover opacity-90 grayscale group-hover:opacity-100 group-hover:grayscale-0 group-hover:scale-105 transition duration-500">
+                            </div>
+                        ` : `
+                            <div class="h-1.5 bg-white w-full"></div>
+                        `}
+                        <div class="p-5 sm:p-6">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="text-xs font-bold px-2.5 py-1 bg-white text-black rounded-md">
+                                    ${getCategoryLabel(item.category)}
+                                </span>
+                                <span class="text-xs text-neutral-500">
+                                    ${formatDate(item.createdAt || item.createdAtMs)}
+                                </span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white leading-snug mb-2.5 group-hover:underline decoration-2 underline-offset-4">
+                                ${escapeHtml(item.title)}
+                            </h3>
+                            <p class="text-sm text-neutral-400 leading-relaxed line-clamp-3">
+                                ${escapeHtml(item.summary)}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="px-5 sm:px-6 py-3.5 border-t border-[#1e1e1e] bg-black/50 flex items-center justify-between text-xs text-neutral-400">
+                        <span class="font-bold text-white flex items-center gap-1.5 group-hover:gap-2.5 transition-all">
+                            مشاهده کامل
+                            <svg class="w-3.5 h-3.5 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </span>
+                        <span>${commentsCount} نظر</span>
+                    </div>
+                </article>
+            `;
+        }
+
+        // Home View
+        function renderHomeView() {
+            const latestItems = state.items.slice(0, 9);
+            return `
+                <section class="relative overflow-hidden border border-[#262626] rounded-3xl p-6 sm:p-12 mb-12 bg-[#0a0a0a]">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                        <div class="lg:col-span-6">
+                            <div class="inline-flex items-center gap-2 text-xs font-bold border border-[#333333] bg-black px-3 py-1.5 rounded-full mb-5 text-neutral-300">
+                                <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                                <span dir="ltr">Cybercast</span> • همگام‌سازی ابری زنده
+                            </div>
+                            <h1 class="text-3xl sm:text-5xl font-black leading-tight mb-5 text-white">
+                                مرجع پادکست، نقشه راه، کتاب، مقاله و اخبار سایبری
+                            </h1>
+                            <p class="text-neutral-400 text-sm sm:text-base leading-relaxed mb-8">
+                                هر مطلب در یک کادر مینیمال و اختصاصی قرار دارد. برای مطالعه کامل، شنیدن پادکست‌ها، دانلود لینک‌ها و ثبت نظر روی هر کادر کلیک کنید.
+                            </p>
+                            <div class="flex flex-wrap gap-3">
+                                <button onclick="navigate('podcast')" class="px-6 py-3 bg-white text-black text-sm font-bold rounded-xl hover:bg-neutral-200 transition">
+                                    شنیدن پادکست‌ها
+                                </button>
+                                <button onclick="navigate('roadmap')" class="px-6 py-3 border border-[#333333] bg-black text-white text-sm font-bold rounded-xl hover:border-white transition">
+                                    مشاهده نقشه‌های راه
+                                </button>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-6">
+                            ${renderTerminalWidget('home-terminal', null)}
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="flex items-center justify-between mb-6 pb-3 border-b border-[#222222]">
+                        <h2 class="text-xl font-extrabold text-white">تازه‌ترین مطالب</h2>
+                        <span class="text-xs text-neutral-500">${state.items.length} مطلب منتشر شده</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${latestItems.length > 0 ? latestItems.map(renderCard).join('') : `
+                            <div class="col-span-full border border-dashed border-[#333333] rounded-2xl p-12 text-center text-neutral-500 text-sm">
+                                هنوز مطلبی ثبت نشده است.
+                            </div>
+                        `}
+                    </div>
+                </section>
+            `;
+        }
+
+        // Category View
+        function renderCategoryView(catId) {
+            const cat = CATEGORIES.find(c => c.id === catId);
+            const items = state.items.filter(i => i.category === catId);
+            return `
+                <section class="mb-10 pb-6 border-b border-[#222222]">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div>
+                            <h1 class="text-3xl font-black text-white mb-2">${cat ? cat.label : ''}</h1>
+                            <p class="text-sm text-neutral-400">${cat ? cat.desc : ''}</p>
+                        </div>
+                        <span class="text-xs font-bold border border-[#333333] bg-[#0a0a0a] px-3 py-1.5 rounded-lg text-neutral-300 self-start sm:self-auto">
+                            ${items.length} مورد
+                        </span>
+                    </div>
+                </section>
+                <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${items.length > 0 ? items.map(renderCard).join('') : `
+                        <div class="col-span-full border border-dashed border-[#333333] rounded-2xl p-12 text-center text-neutral-500 text-sm">
+                            در این بخش هنوز مطلبی منتشر نشده است.
+                        </div>
+                    `}
+                </section>
+            `;
+        }
+
+        // Interactive Terminal Component
+        const terminalHistories = {};
+        const terminalHistoryIndex = {};
+
+        function renderTerminalWidget(termId, itemContext) {
+            const titleLabel = itemContext
+                ? `cybercast@terminal:~/${escapeHtml(itemContext.category)}$`
+                : `cybercast@terminal:~$`;
+            const welcomeLine = itemContext
+                ? `Loaded context: "${escapeHtml(itemContext.title)}"`
+                : `Welcome to Cybercast Interactive Shell v2.6`;
+            return `
+                <div class="cyber-terminal" id="${termId}" onclick="focusTerminalInput('${termId}')">
+                    <div class="cyber-terminal-header">
+                        <div class="flex items-center gap-1.5">
+                            <span class="term-dot bg-[#ffffff]"></span>
+                            <span class="term-dot bg-[#737373]"></span>
+                            <span class="term-dot bg-[#333333]"></span>
+                        </div>
+                        <div class="text-[11px] font-medium text-neutral-400 tracking-wide truncate">${titleLabel}</div>
+                        <button type="button" onclick="event.stopPropagation(); clearTerminal('${termId}')"
+                                class="text-[10px] text-neutral-500 hover:text-white border border-[#2a2a2a] hover:border-white px-2 py-0.5 rounded transition">
+                            clear
+                        </button>
+                    </div>
+                    <div class="cyber-terminal-body" id="${termId}-output">
+                        <div class="text-white font-bold mb-1">${welcomeLine}</div>
+                        <div class="text-neutral-400 mb-3">Type <span class="text-white font-bold">help</span> to see available commands.</div>
+                    </div>
+                    <div class="px-3.5 py-2.5 border-t border-[#1e1e1e] bg-black flex items-center gap-2">
+                        <span class="text-white font-bold text-xs shrink-0 select-none">$</span>
+                        <input type="text"
+                               id="${termId}-input"
+                               class="cyber-terminal-input"
+                               placeholder="type a command (e.g. help, ls, cat)..."
+                               autocomplete="off"
+                               spellcheck="false">
+                    </div>
+                </div>
+            `;
+        }
+
+        window.focusTerminalInput = (termId) => {
+            const input = document.getElementById(`${termId}-input`);
+            if (input) input.focus();
+        };
+
+        window.clearTerminal = (termId) => {
+            const output = document.getElementById(`${termId}-output`);
+            if (output) {
+                output.innerHTML = `<div class="text-neutral-500 text-xs">Terminal cleared. Type <span class="text-white font-bold">help</span> for commands.</div>`;
+            }
+        };
+
+        function appendTerminalLine(termId, cmd, responseHtml) {
+            const output = document.getElementById(`${termId}-output`);
+            if (!output) return;
+            const entry = document.createElement('div');
+            entry.className = 'mb-3';
+            entry.innerHTML = `
+                <div class="flex items-center gap-2 text-white">
+                    <span class="text-neutral-500 select-none">$</span>
+                    <span class="font-bold break-all">${escapeHtml(cmd)}</span>
+                </div>
+                ${responseHtml ? `<div class="mt-1 pl-4 text-neutral-300 whitespace-pre-wrap break-words">${responseHtml}</div>` : ''}
+            `;
+            output.appendChild(entry);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function bindTerminal(termId, itemContext = null) {
+            const input = document.getElementById(`${termId}-input`);
+            if (!input) return;
+
+            if (!terminalHistories[termId]) terminalHistories[termId] = [];
+            terminalHistoryIndex[termId] = terminalHistories[termId].length;
+
+            input.addEventListener('keydown', (e) => {
+                const hist = terminalHistories[termId];
+
+                if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (hist.length > 0 && terminalHistoryIndex[termId] > 0) {
+                        terminalHistoryIndex[termId]--;
+                        input.value = hist[terminalHistoryIndex[termId]];
+                    }
+                    return;
+                }
+
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (terminalHistoryIndex[termId] < hist.length - 1) {
+                        terminalHistoryIndex[termId]++;
+                        input.value = hist[terminalHistoryIndex[termId]];
+                    } else {
+                        terminalHistoryIndex[termId] = hist.length;
+                        input.value = '';
+                    }
+                    return;
+                }
+
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const rawCmd = input.value.trim();
+                    input.value = '';
+                    if (!rawCmd) return;
+
+                    hist.push(rawCmd);
+                    terminalHistoryIndex[termId] = hist.length;
+
+                    const parts = rawCmd.split(/\s+/);
+                    const cmd = parts[0].toLowerCase();
+
+                    if (cmd === 'clear') {
+                        window.clearTerminal(termId);
+                        return;
+                    }
+
+                    let response = '';
+
+                    switch (cmd) {
+                        case 'help':
+                            response = [
+                                '<span class="text-white font-bold">Available Commands:</span>',
+                                '  help      - Show this help menu',
+                                '  whoami    - Display current user role',
+                                '  ls        - List sections and item counts',
+                                '  about     - About Cybercast platform',
+                                '  date      - Show current date & time',
+                                '  cat       - Show summary of current item / latest post',
+                                '  clear     - Clear terminal output',
+                                '',
+                                '<span class="text-white font-bold">Navigation Commands:</span>',
+                                '  home | podcast | roadmap | book | article | news | dashboard'
+                            ].join('\n');
+                            break;
+
+                        case 'whoami':
+                            response = state.isDashboardAuth
+                                ? 'root@cybercast (Admin session active)'
+                                : 'guest@cybercast (Read-only visitor)';
+                            break;
+
+                        case 'date':
+                            response = new Date().toLocaleString('en-US', {
+                                weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
+                                hour: '2-digit', minute: '2-digit', second: '2-digit'
+                            });
+                            break;
+
+                        case 'about':
+                            response = 'Cybercast — Minimalist dark-mode hub for Cybersecurity podcasts, roadmaps, books, articles, and news. Powered by live cloud sync across all browsers.';
+                            break;
+
+                        case 'ls':
+                            response = CATEGORIES.map(c => {
+                                const count = state.items.filter(i => i.category === c.id).length;
+                                return `  drwxr-xr-x  ${c.id.padEnd(10, ' ')} (${count} items)`;
+                            }).join('\n');
+                            break;
+
+                        case 'cat':
+                            if (itemContext) {
+                                response = [
+                                    `<span class="text-white font-bold">Title:</span> ${escapeHtml(itemContext.title)}`,
+                                    `<span class="text-white font-bold">Category:</span> ${escapeHtml(itemContext.category)}`,
+                                    `<span class="text-white font-bold">Summary:</span> ${escapeHtml(itemContext.summary)}`,
+                                    itemContext.mediaUrl ? `<span class="text-white font-bold">Media URL:</span> ${escapeHtml(itemContext.mediaUrl)}` : ''
+                                ].filter(Boolean).join('\n');
+                            } else if (state.items.length > 0) {
+                                const latest = state.items[0];
+                                response = [
+                                    `<span class="text-white font-bold">Latest Post:</span> ${escapeHtml(latest.title)}`,
+                                    `<span class="text-white font-bold">Category:</span> ${escapeHtml(latest.category)}`,
+                                    `<span class="text-white font-bold">Summary:</span> ${escapeHtml(latest.summary)}`
+                                ].join('\n');
+                            } else {
+                                response = 'No items available.';
+                            }
+                            break;
+
+                        case 'home':
+                        case 'podcast':
+                        case 'roadmap':
+                        case 'book':
+                        case 'article':
+                        case 'news':
+                        case 'dashboard':
+                            response = `Navigating to <span class="text-white font-bold">/${cmd}</span>...`;
+                            setTimeout(() => {
+                                if (state.selectedItemId) window.closeDetailModal();
+                                window.navigate(cmd);
+                            }, 350);
+                            break;
+
+                        default:
+                            response = `bash: ${escapeHtml(cmd)}: command not found. Type <span class="text-white font-bold">help</span>.`;
+                    }
+
+                    appendTerminalLine(termId, rawCmd, response);
+                }
+            });
+        }
+
+        // Main View Renderer
+        function renderApp() {
+            const loading = document.getElementById('loading-view');
+            const view = document.getElementById('app-view');
+
+            if (!state.isLoaded) {
+                loading.classList.remove('hidden');
+                view.classList.add('hidden');
+                return;
+            }
+
+            loading.classList.add('hidden');
+            view.classList.remove('hidden');
+
+            if (state.currentRoute === 'home') {
+                view.innerHTML = renderHomeView();
+                bindTerminal('home-terminal', null);
+            } else if (state.currentRoute === 'dashboard') {
+                if (!state.isDashboardAuth) {
+                    view.innerHTML = renderDashboardLoginView();
+                    bindDashboardLoginEvents();
+                } else {
+                    view.innerHTML = renderDashboardView();
+                    bindDashboardEvents();
+                }
+            } else {
+                view.innerHTML = renderCategoryView(state.currentRoute);
+            }
+        }
+
+        function bindDashboardLoginEvents() {
+            const form = document.getElementById('dashboard-login-form');
+            const input = document.getElementById('dashboard-password-input');
+            const errorBox = document.getElementById('dashboard-login-error');
+            if (!form) return;
+
+            input.focus();
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (input.value === DASHBOARD_PASSWORD) {
+                    state.isDashboardAuth = true;
+                    sessionStorage.setItem('cybercast_admin_auth', 'true');
+                    showToast('خوش آمدید! دسترسی به داشبورد باز شد.');
+                    renderApp();
+                } else {
+                    errorBox.classList.remove('hidden');
+                    input.value = '';
+                    input.focus();
+                }
+            });
+        }
+
+        window.logoutDashboard = () => {
+            state.isDashboardAuth = false;
+            sessionStorage.removeItem('cybercast_admin_auth');
+            showToast('از داشبورد خارج شدید و پنل قفل شد.');
+            renderApp();
+        };
+
+        // Dashboard View
+        function renderDashboardView() {
+            const isAddTab = state.dashboardTab === 'add';
+            return `
+                <section class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-3xl font-black mb-2 text-white">داشبورد مدیریت <span dir="ltr" class="font-bold text-neutral-500">Cybercast</span></h1>
+                        <p class="text-sm text-neutral-400">افزودن محتوا از طریق لینک (URL) و مدیریت نظرات کاربران — تمامی تغییرات برای همه مرورگرها همگام‌سازی می‌شوند.</p>
+                    <button onclick="logoutDashboard()"
+                            class="px-4 py-2 text-xs font-bold border border-[#333333] bg-black text-white rounded-xl hover:bg-white hover:text-black hover:border-white transition self-start sm:self-auto flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                        خروج از داشبورد
+                    </button>
+                </section>
+
+                <!-- Tabs -->
+                <div class="flex items-center gap-2 border-b border-[#222222] mb-8">
+                    <button onclick="setDashboardTab('add')"
+                            class="px-5 py-3 text-sm font-bold border-b-2 transition ${isAddTab ? 'border-white text-white' : 'border-transparent text-neutral-500 hover:text-white'}">
+                        افزودن مطلب جدید (${state.items.length})
+                    </button>
+                    <button onclick="setDashboardTab('comments')"
+                            class="px-5 py-3 text-sm font-bold border-b-2 transition ${!isAddTab ? 'border-white text-white' : 'border-transparent text-neutral-500 hover:text-white'}">
+                        نظرات مردم (${state.comments.length})
+                    </button>
+                </div>
+
+                ${isAddTab ? renderDashboardAddTab() : renderDashboardCommentsTab()}
+            `;
+        }
+
+        function renderDashboardAddTab() {
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Add Content Form -->
+                    <div class="lg:col-span-5">
+                        <div class="border border-[#333333] rounded-2xl p-6 bg-[#0a0a0a] sticky top-24">
+                            <h2 class="text-lg font-extrabold mb-5 pb-3 border-b border-[#222222]">ثبت مطلب جدید</h2>
+                            <form id="add-content-form" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold mb-1.5 text-neutral-300">دسته‌بندی</label>
+                                    <select id="input-category" required class="w-full px-3.5 py-2.5 text-sm border border-[#333333] rounded-xl focus:outline-none focus:border-white bg-black text-white">
+                                        ${CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join('')}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold mb-1.5 text-neutral-300">عنوان</label>
+                                    <input type="text" id="input-title" required placeholder="مثلاً: اپیزود دوم پادکست..."
+                                           class="w-full px-3.5 py-2.5 text-sm border border-[#333333] rounded-xl focus:outline-none focus:border-white bg-black text-white placeholder:text-neutral-600">
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold mb-1.5 text-neutral-300">خلاصه کوتاه (برای نمایش در کادر)</label>
+                                    <textarea id="input-summary" rows="2" required placeholder="توضیح مختصر در یک یا دو خط..."
+                                              class="w-full px-3.5 py-2.5 text-sm border border-[#333333] rounded-xl focus:outline-none focus:border-white bg-black text-white placeholder:text-neutral-600"></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold mb-1.5 text-neutral-300">متن کامل</label>
+                                    <textarea id="input-content" rows="5" required placeholder="متن کامل مطلب را اینجا بنویسید..."
+                                              class="w-full px-3.5 py-2.5 text-sm border border-[#333333] rounded-xl focus:outline-none focus:border-white bg-black text-white placeholder:text-neutral-600"></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold mb-1.5 text-neutral-300">لینک تصویر کاور (URL اختیاری)</label>
+                                    <input type="url" id="input-cover-url" placeholder="https://example.com/image.jpg" dir="ltr"
+                                           class="w-full px-3.5 py-2.5 text-sm border border-[#333333] rounded-xl focus:outline-none focus:border-white bg-black text-white text-left placeholder:text-neutral-600">
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold mb-1.5 text-neutral-300">لینک فایل / پادکست / دانلود (URL اختیاری)</label>
+                                    <input type="url" id="input-media-url" placeholder="https://example.com/audio.mp3" dir="ltr"
+                                           class="w-full px-3.5 py-2.5 text-sm border border-[#333333] rounded-xl focus:outline-none focus:border-white bg-black text-white text-left placeholder:text-neutral-600">
+                                </div>
+
+                                <button type="submit" id="submit-content-btn"
+                                        class="w-full py-3 bg-white text-black text-sm font-bold rounded-xl hover:bg-neutral-200 transition">
+                                    انتشار در سایت
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Existing Items List -->
+                    <div class="lg:col-span-7">
+                        <h2 class="text-lg font-extrabold mb-4">مدیریت مطالب منتشر شده (${state.items.length})</h2>
+                        <div class="space-y-3">
+                            ${state.items.length > 0 ? state.items.map(item => `
+                                <div class="border border-[#222222] hover:border-[#444444] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0a0a0a] transition">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2 mb-1.5">
+                                            <span class="text-[11px] font-bold px-2 py-0.5 bg-white text-black rounded">${getCategoryLabel(item.category)}</span>
+                                            <span class="text-xs text-neutral-500">${formatDate(item.createdAt || item.createdAtMs)}</span>
+                                        </div>
+                                        <h3 class="text-sm font-bold text-white truncate">${escapeHtml(item.title)}</h3>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button onclick="openDetailModal('${item.id}')" class="px-3 py-1.5 text-xs font-medium border border-[#333333] rounded-lg hover:border-white transition">
+                                            مشاهده
+                                        </button>
+                                        <button onclick="deleteContentItem('${item.id}')" class="px-3 py-1.5 text-xs font-bold border border-white text-white rounded-lg hover:bg-white hover:text-black transition">
+                                            حذف
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('') : `
+                                <div class="border border-dashed border-[#333333] rounded-2xl p-8 text-center text-sm text-neutral-500">
+                                    مطلبی وجود ندارد.
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDashboardCommentsTab() {
+            return `
+                <div class="space-y-4">
+                    ${state.comments.length > 0 ? state.comments.map(c => {
+                        const related = state.items.find(i => i.id === c.itemId);
+                        return `
+                            <div class="border border-[#222222] rounded-2xl p-5 bg-[#0a0a0a] flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                                <div class="space-y-2 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                                        <span class="font-bold bg-white text-black px-2.5 py-0.5 rounded">${escapeHtml(c.author || 'کاربر ناشناس')}</span>
+                                        <span class="text-neutral-500">${formatDate(c.createdAt || c.createdAtMs)}</span>
+                                        ${related ? `<span class="text-neutral-400 border border-[#333333] px-2 py-0.5 rounded">روی: ${escapeHtml(related.title)}</span>` : ''}
+                                    </div>
+                                    <p class="text-sm text-neutral-200 leading-relaxed whitespace-pre-line">${escapeHtml(c.text)}</p>
+                                </div>
+                                <button onclick="deleteComment('${c.id}')" class="px-3 py-1.5 text-xs font-bold border border-white text-white rounded-lg hover:bg-white hover:text-black transition shrink-0">
+                                    حذف نظر
+                                </button>
+                            </div>
+                        `;
+                    }).join('') : `
+                        <div class="border border-dashed border-[#333333] rounded-2xl p-12 text-center text-sm text-neutral-500">
+                            هنوز هیچ نظری از طرف کاربران ثبت نشده است.
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function bindDashboardEvents() {
+            const form = document.getElementById('add-content-form');
+            if (!form) return;
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!currentUser || !db) return;
+
+                const btn = document.getElementById('submit-content-btn');
+                btn.disabled = true;
+                btn.textContent = 'در حال انتشار...';
+
+                const newItem = {
+                    category: document.getElementById('input-category').value,
+                    title: document.getElementById('input-title').value.trim(),
+                    summary: document.getElementById('input-summary').value.trim(),
+                    content: document.getElementById('input-content').value.trim(),
+                    coverUrl: document.getElementById('input-cover-url').value.trim(),
+                    mediaUrl: document.getElementById('input-media-url').value.trim(),
+                    createdAtMs: Date.now(),
+                    createdAt: serverTimestamp()
+                };
+
+                try {
+                    const itemsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cybercast_items');
+                    await addDoc(itemsCol, newItem);
+                    form.reset();
+                    showToast('مطلب با موفقیت منتشر شد و برای همه کاربران قابل مشاهده است.');
+                } catch (err) {
+                    console.error('Add item error:', err);
+                    showToast('خطا در ثبت مطلب', true);
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'انتشار در سایت';
+                }
+            });
+        }
+
+        // Delete Content Item
+        window.deleteContentItem = (id) => {
+            openConfirm('آیا از حذف این مطلب اطمینان دارید؟', async (ok) => {
+                if (!ok || !currentUser || !db) return;
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cybercast_items', id));
+                    showToast('مطلب حذف شد.');
+                } catch (err) {
+                    console.error(err);
+                    showToast('خطا در حذف مطلب', true);
+                }
+            });
+        };
+
+        // Delete Comment
+        window.deleteComment = (id) => {
+            openConfirm('آیا از حذف این نظر اطمینان دارید؟', async (ok) => {
+                if (!ok || !currentUser || !db) return;
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cybercast_comments', id));
+                    showToast('نظر حذف شد.');
+                } catch (err) {
+                    console.error(err);
+                    showToast('خطا در حذف نظر', true);
+                }
+            });
+        };
+
+        // Full Detail Modal
+        window.openDetailModal = (id) => {
+            state.selectedItemId = id;
+            const modal = document.getElementById('detail-modal');
+            renderDetailModalContent(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closeDetailModal = () => {
+            state.selectedItemId = null;
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        };
+
+        function renderDetailModalContent(id) {
+            const item = state.items.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-badge').textContent = getCategoryLabel(item.category);
+            const itemComments = state.comments.filter(c => c.itemId === id);
+
+            const isAudio = item.mediaUrl && (
+                item.category === 'podcast' ||
+                /\.(mp3|wav|ogg|m4a)(\?.*)?$/i.test(item.mediaUrl)
+            );
+
+            document.getElementById('modal-body').innerHTML = `
+                <div>
+                    <div class="text-xs text-neutral-500 mb-2">${formatDate(item.createdAt || item.createdAtMs)}</div>
+                    <h2 class="text-2xl sm:text-3xl font-black leading-snug mb-4 text-white">${escapeHtml(item.title)}</h2>
+                    <p class="text-sm font-medium text-neutral-300 bg-black border-r-4 border-white p-4 rounded-l-xl mb-6">
+                        ${escapeHtml(item.summary)}
+                    </p>
+                    <div class="mb-2">
+                        ${renderTerminalWidget(`detail-terminal-${item.id}`, item)}
+                    </div>
+                </div>
+            `;
+
+            const commentForm = document.getElementById('comment-form');
+            commentForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!currentUser || !db) return;
+
+                const btn = document.getElementById('submit-comment-btn');
+                btn.disabled = true;
+                btn.textContent = 'در حال ارسال...';
+
+                try {
+                    const commentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cybercast_comments');
+                    await addDoc(commentsCol, {
+                        itemId: id,
+                        author: document.getElementById('comment-author').value.trim(),
+                        text: document.getElementById('comment-text').value.trim(),
+                        createdAtMs: Date.now(),
+                        createdAt: serverTimestamp()
+                    });
+                    showToast('نظر شما ثبت شد.');
+                } catch (err) {
+                    console.error('Comment error:', err);
+                    showToast('خطا در ارسال نظر', true);
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'ارسال نظر';
+                }
+            });
+
+            bindTerminal(`detail-terminal-${item.id}`, item);
+        }
+
+        // Close modal on backdrop click
+        document.getElementById('detail-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'detail-modal') {
+                closeDetailModal();
+            }
+        });
+
+        // Boot App
+        renderNav();
+        initFirebase();
+    </script>
+</body>
+</html>
